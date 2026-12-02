@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical availability calendar
+   IDEA: a shared wall planner showing free days
+   PICTURE: the three month grids themselves
+   COLOUR and TYPE: white ground, soft blue free days, grey struck days, sand TBC; Inter
+   LAYOUT: one column on phone, months side by side on wide screens */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1d1f22,#e9ecef);--mute:light-dark(#6b7076,#9aa1a8);
+--free:light-dark(#e6f0fb,#1d3045);--freeInk:light-dark(#1d1f22,#e2ecf7);--edge:light-dark(#4d86c4,#6fa3dc);
+--na:light-dark(#d2d4d7,#2d3034);--naInk:light-dark(#55595e,#8c9298);
+--tbc:light-dark(#faf0cf,#4a3f1d);--tbcInk:light-dark(#4f4520,#f3e3ae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1640px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 80px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;font-weight:600;margin:0 0 24px;text-wrap:balance}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px 40px}
+h2{font-size:20px;font-weight:500;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{text-align:center;font-size:13px;color:var(--mute);padding-bottom:2px}
+.d{aspect-ratio:1.25;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:clamp(14px,2.6vw,18px);border:2px solid transparent}
+.free{background:var(--free);color:var(--freeInk)}
+.we{border-color:var(--edge)}
+.na{background:var(--na);color:var(--naInk);text-decoration:line-through}
+.tbc{background:var(--tbc);color:var(--tbcInk)}
+.noted{flex-direction:column;line-height:1.1;padding:2px;text-align:center;text-decoration:none}
+.noted.na span{text-decoration:line-through}
+.noted small{font-size:clamp(8px,1.2vw,10px);font-weight:400;color:var(--ink);text-decoration:none;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:32px;font-size:16px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:2px 8px;border-radius:6px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>Calendar</h1>
+<div class="months" id="months"></div>
+<div class="legend">
+  <span><span class="chip na">12</span>Not available</span>
+  <span><span class="chip free">20</span>Ogulcan is welcome!</span>
+  <span><span class="chip tbc">13 ?</span>TBC</span>
+</div>
+</main>
+<script>
+{
+const months=[
+  {name:'December 2026',y:2026,m:11,na:d=>d<=28,tbc:[]},
+  {name:'January 2027',y:2027,m:0,na:d=>[14,15,16,17].includes(d),tbc:[]},
+  {name:'February 2027',y:2027,m:1,na:()=>false,tbc:[13,14],notes:{5:'Can\'t take leave, WFH only'}}
+];
+const dows=['M','T','W','T','F','S','S'];
+const html=months.map(mo=>{
+  const first=(new Date(mo.y,mo.m,1).getDay()+6)%7;
+  const days=new Date(mo.y,mo.m+1,0).getDate();
+  let cells=dows.map(d=>`<div class="dow">${d}</div>`).join('');
+  cells+='<div></div>'.repeat(first);
+  for(let d=1;d<=days;d++){
+    const wd=(first+d-1)%7, we=wd>=5;
+    let cls,label=d;
+    if(mo.na(d)) cls='na';
+    else if(mo.tbc.includes(d)){cls='tbc';label=d+' ?'}
+    else cls='free'+(we&&mo.m!==11?' we':'');
+    const note=mo.notes&&mo.notes[d];
+    cells+=note?`<div class="d ${cls} noted" title="${note}"><span>${label}</span><small>${note}</small></div>`:`<div class="d ${cls}">${label}</div>`;
+  }
+  return `<section><h2>${mo.name}</h2><div class="grid">${cells}</div></section>`;
+}).join('');
+document.getElementById('months').innerHTML=html;
+}
+</script>
+</body>
+</html>
